@@ -1,0 +1,79 @@
+C 语言输入若干行的 3 种常用方法
+在 C 语言中输入不确定行数的文本，核心思路是：循环读取每一行，直到遇到结束标志（如回车、EOF、指定终止符）。
+下面给你最实用、最常用的 3 种写法，直接复制就能用。
+方法 1：最简单（按回车结束，空行终止）
+适合：输入多行文本，输入一个空行就停止。
+c
+运行
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char line[1024];  // 存储一行内容
+
+    printf("请输入若干行（输入空行结束）：\n");
+    // 循环读取每一行
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        // 如果读取到空行（只按回车），结束循环
+        if (strcmp(line, "\n") == 0) {
+            break;
+        }
+        // 输出读取到的内容
+        printf("你输入了：%s", line);
+    }
+    return 0;
+}
+运行效果
+plaintext
+请输入若干行（输入空行结束）：
+第一行
+你输入了：第一行
+第二行
+你输入了：第二行
+
+（这里直接按回车，程序结束）
+方法 2：最通用（Ctrl+Z / Ctrl+D 结束，不限行数）
+适合：不知道要输入多少行，输入完手动结束。
+Windows：输入完按 Ctrl + Z，再回车
+Linux/Mac：输入完按 Ctrl + D
+c
+运行
+#include <stdio.h>
+
+int main() {
+    char line[1024];
+
+    printf("请输入若干行（结束请按 Ctrl+Z 回车）：\n");
+    // fgets 读到 EOF 会返回 NULL，循环自动结束
+    while (fgets(line, sizeof(line), stdin) != NULL) {
+        printf("读取：%s", line);
+    }
+    printf("\n输入结束！\n");
+    return 0;
+}
+方法 3：用 scanf 读取（适合每行无空格）
+如果你的每一行只有一个单词 / 数字，没有空格，可以用 scanf：
+c
+运行
+#include <stdio.h>
+
+int main() {
+    char str[1024];
+    printf("输入若干行单词（Ctrl+Z 结束）：\n");
+
+    // scanf 读取到 EOF 会返回 EOF
+    while (scanf("%s", str) != EOF) {
+        printf("读取：%s\n", str);
+    }
+    return 0;
+}
+核心知识点总结
+推荐用 fgets()：能读取整行，包含空格，最安全
+结束方式：
+空行结束：strcmp(line, "\n") == 0
+手动结束：Ctrl+Z(Win) / Ctrl+D(Mac/Linux)
+不要用 gets()：已废弃，会导致程序崩溃
+总结
+输入带空格的多行文本 → 用 while(fgets())
+想空行终止 → 加 if(strcmp(line,"\n")==0) break;
+想任意行数手动结束 → 用 Ctrl+Z/Ctrl+D
